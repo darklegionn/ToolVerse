@@ -1,0 +1,184 @@
+.App {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background-color: #000;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+}
+
+.cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  width: 20px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(var(--color-primary-orange-rgb), 0.3) 38%,
+    transparent 75%
+  );
+  filter: blur(2px);
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  transform: translate3d(var(--pointer-x, -500px), var(--pointer-y, -500px), 0) translate(-50%, -50%);
+  transition: opacity 180ms ease, transform 110ms ease-out;
+}
+
+.App[data-pointer-active="true"] .cursor-glow {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-glow {
+    transition: none;
+  }
+}
+
+@media (hover: none) {
+  .cursor-glow {
+    display: none;
+  }
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-heading);
+}
+
+.ui-button {
+  display: inline-flex;
+  min-height: var(--control-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-primary-orange);
+  color: var(--color-background);
+  font-family: var(--font-family-body);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-standard),
+    border-color var(--transition-standard),
+    box-shadow var(--transition-standard),
+    color var(--transition-standard),
+    transform var(--transition-standard);
+}
+
+.ui-button:hover:not(:disabled) {
+  background: var(--color-light-orange);
+  box-shadow: var(--shadow-orange-glow);
+  transform: translateY(-1px);
+}
+
+.ui-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.ui-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.discover-domain-button:hover {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 0 14px rgba(255, 48, 48, 0.28);
+}
+
+.ui-button--secondary {
+  background: var(--color-golden-yellow);
+}
+
+.ui-button--outline {
+  border-color: var(--color-border);
+  background: transparent;
+  color: var(--color-text-warm);
+}
+
+.ui-button--outline:hover:not(:disabled) {
+  border-color: var(--color-primary-orange);
+  background: var(--color-card-hover);
+  color: var(--color-light-orange);
+}
+
+.ui-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--card-padding);
+  background: var(--color-card);
+  color: var(--color-text-primary);
+  transition:
+    background-color var(--transition-standard),
+    border-color var(--transition-standard),
+    box-shadow var(--transition-standard),
+    transform var(--transition-standard);
+}
+
+.ui-card--interactive:hover {
+  border-color: var(--color-primary-orange);
+  background: var(--color-card-hover);
+  box-shadow: var(--shadow-orange-glow);
+  transform: translateY(-2px);
+}
+
+.ui-field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ui-label {
+  color: var(--color-text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.ui-input {
+  width: 100%;
+  min-height: var(--control-height);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  transition:
+    border-color var(--transition-standard),
+    box-shadow var(--transition-standard),
+    background-color var(--transition-standard);
+}
+
+.ui-input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.8;
+}
+
+.ui-input:hover {
+  border-color: var(--color-primary-orange);
+}
+
+.ui-input:focus,
+.ui-input:focus-visible {
+  border-color: var(--color-primary-orange);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-orange-rgb), 0.2);
+}
+
+.ui-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button,
+  .ui-card,
+  .ui-input {
+    transition: none;
+  }
+}

@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+
+  --color-primary-orange: #FF8A00;
+  --color-primary-orange-rgb: 255, 138, 0;
+  --color-light-orange: #FFAB3D;
+  --color-golden-yellow: #F5A623;
+  --color-background: #000000;
+  --color-background-secondary: #1F1915;
+  --color-card: #26201A;
+  --color-card-hover: #34291F;
+  --color-text-primary: #FFFFFF;
+  --color-text-warm: #FFF4E5;
+  --color-text-secondary: #C7B8A5;
+  --color-border: rgba(255, 138, 0, 0.25);
+
+  --font-family-heading: 'Outfit', sans-serif;
+  --font-family-body: 'Outfit', sans-serif;
+  --font-family-mono: 'IBM Plex Mono', monospace;
+  --font-size-body: 1rem;
+  --line-height-body: 1.6;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 9999px;
+  --control-height: 2.75rem;
+  --content-max-width: 80rem;
+  --page-gutter: clamp(1.25rem, 4vw, 2rem);
+  --card-padding: clamp(1.25rem, 3vw, 2rem);
+  --transition-standard: 180ms ease;
+  --shadow-orange-glow: 0 0.5rem 2rem rgba(255, 138, 0, 0.16);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[tabindex]:not([tabindex="-1"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-light-orange);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --page-gutter: 1rem;
+    --card-padding: 1.25rem;
+    --control-height: 2.625rem;
+  }
+}
