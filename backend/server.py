@@ -1,9 +1,9 @@
-from fastapi import FastAPI, APIRouter, HTTPException
+from fastapi import FastAPI, APIRouter, HTTPException, Request
 from fastapi import Header, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo.errors import OperationFailure, PyMongoError
+from pymongo.errors import DuplicateKeyError, OperationFailure, PyMongoError
 import hashlib
 import hmac
 import json
@@ -72,9 +72,100 @@ class ChatResponse(BaseModel):
     response: str
 
 
+def verify_buymeacoffee_signature(raw_body: bytes, secret: str, signature: str) -> bool:
+    if len(signature) != 64:
+        return False
+    try:
+        bytes.fromhex(signature)
+    except ValueError:
+        return False
+
+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.lower())
+
+
 @api_router.get("/")
 async def root():
     return {"message": "Welcome to TOOL VERSE API"}
+
+
+@api_router.post("/webhooks/buymeacoffee")
+async def receive_buymeacoffee_webhook(
+    request: Request,
+    x_signature_sha256: Optional[str] = Header(default=None),
+):
+    secret = os.environ.get("BUYMEACOFFEE_WEBHOOK_SECRET", "").strip()
+    if not secret:
+        raise HTTPException(status_code=503, detail="Buy Me a Coffee webhook is not configured")
+
+    raw_body = await request.body()
+    if not x_signature_sha256 or not verify_buymeacoffee_signature(
+        raw_body, secret, x_signature_sha256
+    ):
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    try:
+        event = json.loads(raw_body)
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise HTTPException(status_code=400, detail="Webhook body must be valid JSON") from exc
+
+    if not isinstance(event, dict):
+        raise HTTPException(status_code=400, detail="Webhook event must be a JSON object")
+
+    event_id = event.get("event_id")
+    event_type = event.get("type")
+    live_mode = event.get("live_mode")
+    created = event.get("created")
+    attempt = event.get("attempt")
+    data = event.get("data")
+    if (
+        isinstance(event_id, bool) or not isinstance(event_id, int) or event_id < 1
+        or not isinstance(event_type, str)
+        or not isinstance(live_mode, bool)
+        or isinstance(created, bool) or not isinstance(created, int)
+        or isinstance(attempt, bool) or not isinstance(attempt, int) or attempt < 1
+        or not isinstance(data, dict)
+    ):
+        raise HTTPException(status_code=400, detail="Webhook event envelope is invalid")
+
+    if not live_mode:
+        return {"status": "ignored", "reason": "test_event"}
+
+    if event_type not in {"donation.created", "donation.refunded"}:
+        return {"status": "ignored", "reason": "unsupported_event"}
+
+    donation_id = data.get("id")
+    if isinstance(donation_id, bool) or not isinstance(donation_id, int) or donation_id < 1:
+        raise HTTPException(status_code=400, detail="Donation event is missing a valid payment ID")
+
+    event_key = f"{event_type}:{donation_id}"
+    event_document = {
+        "_id": event_key,
+        "provider": "buymeacoffee",
+        "event_id": event_id,
+        "type": event_type,
+        "live_mode": live_mode,
+        "created": created,
+        "attempt": attempt,
+        "payment_status": "refunded" if event_type == "donation.refunded" else "succeeded",
+        "data": data,
+        "received_at": datetime.now(timezone.utc),
+    }
+
+    try:
+        result = await db.buymeacoffee_events.update_one(
+            {"_id": event_key},
+            {"$setOnInsert": event_document},
+            upsert=True,
+        )
+    except DuplicateKeyError:
+        return {"status": "duplicate"}
+    except PyMongoError as exc:
+        logger.error("Could not store Buy Me a Coffee webhook event: %s", type(exc).__name__)
+        raise HTTPException(status_code=503, detail="Could not store webhook event") from exc
+
+    return {"status": "processed" if result.upserted_id is not None else "duplicate"}
+
 
 @api_router.post("/users", response_model=UserRegistration)
 async def create_user(input: UserCreate):

@@ -1,11 +1,12 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Coffee } from 'lucide-react';
 import axios from 'axios';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
+const BUY_ME_A_COFFEE_URL = 'https://buymeacoffee.com/tool.verse';
 
 const DOMAINS = [
   { value: "cyber-security", label: "Cyber Security" },
@@ -56,12 +57,18 @@ const DiscoverForm = () => {
     level: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSupportPromptOpen, setIsSupportPromptOpen] = useState(false);
+  const [roadmapUrl, setRoadmapUrl] = useState('');
 
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+  };
+
+  const continueToRoadmap = () => {
+    if (roadmapUrl) navigate(roadmapUrl);
   };
 
   const handleSubmit = async (e) => {
@@ -83,7 +90,8 @@ const DiscoverForm = () => {
       }));
 
       const levelParam = formData.level ? `?level=${formData.level}` : '';
-      navigate(`/domain/${formData.domain}${levelParam}`);
+      setRoadmapUrl(`/domain/${formData.domain}${levelParam}`);
+      setIsSupportPromptOpen(true);
     } catch (error) {
       console.error('Error submitting form:', error);
       const detail = error.response?.data?.detail;
@@ -246,6 +254,56 @@ const DiscoverForm = () => {
           </form>
         </div>
       </motion.div>
+
+      {isSupportPromptOpen && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-black/80 px-6 py-10 backdrop-blur-sm">
+          <motion.section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="support-prompt-title"
+            aria-describedby="support-prompt-description"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.2 }}
+            className="w-full max-w-md border border-white/15 bg-[#0A0A0A] p-7 text-center shadow-2xl sm:p-9"
+          >
+            <div className="mx-auto mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#FFDD00] text-[#111]">
+              <Coffee size={22} aria-hidden="true" />
+            </div>
+            <h2
+              id="support-prompt-title"
+              className="mb-3 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+              style={{ fontFamily: "'Outfit', sans-serif" }}
+            >
+              Your roadmap is ready
+            </h2>
+            <p id="support-prompt-description" className="mb-7 text-sm leading-6 text-[#A3A3A3]">
+              If ToolVerse has been helpful, you can support its development with a coffee.
+            </p>
+            <div className="grid gap-3">
+              <a
+                data-testid="support-toolverse"
+                href={BUY_ME_A_COFFEE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 items-center justify-center gap-2 bg-[#FFDD00] px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-[#111] transition-colors hover:bg-[#FFE766]"
+              >
+                <Coffee size={16} aria-hidden="true" />
+                Support ToolVerse
+              </a>
+              <button
+                data-testid="skip-support"
+                type="button"
+                onClick={continueToRoadmap}
+                className="inline-flex min-h-12 items-center justify-center gap-2 border border-white/20 bg-transparent px-5 py-3 font-mono text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-white/50 hover:bg-white/5"
+              >
+                Skip for now
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </motion.section>
+        </div>
+      )}
     </div>
   );
 };

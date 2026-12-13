@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BriefcaseBusiness, Compass, Download, LockKeyhole, MessageSquareText, ShieldCheck, Trash2, UserCheck, Wrench, X } from 'lucide-react';
+import { ArrowRight, BriefcaseBusiness, Coffee, Compass, Download, LockKeyhole, MessageSquareText, ShieldCheck, Trash2, UserCheck, Wrench, X } from 'lucide-react';
 import { domainData } from '../../data/domainData';
 import './HomePage.css';
 
@@ -336,6 +336,16 @@ const HomePage = () => {
           >
             About Us
           </button>
+          <a
+            data-testid="buy-me-a-coffee"
+            href="https://buymeacoffee.com/tool.verse"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-2 bg-[#FFDD00] px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider text-[#111] transition-colors hover:bg-[#FFE766]"
+          >
+            <Coffee size={16} aria-hidden="true" />
+            Buy Me a Coffee
+          </a>
         </div>
       </footer>
 
